@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Kawaii Princess Maker DX - Fix</title>
+    <style>
+        body { font-family: 'Hiragino Sans', sans-serif; background: #fff0f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #game-container { background: white; border: 8px solid #ffb6c1; border-radius: 30px; width: 480px; padding: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.2); text-align: center; position: relative; }
+        
+        /* キャラ表示エリア：ここを分かりやすくしたティン！ */
+        #stage { 
+            height: 280px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            position: relative; 
+            background: #ffe4e1; /* 背景色を少し濃くしたティン */
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            border: 4px solid #ffb6c1;
+            overflow: hidden;
+        }
+        
+        /* キャラクター本体：サイズと視認性をアップだティン */
+        #char-display { 
+            font-size: 150px; /* もっと大きくしたティン！ */
+            line-height: 1;
+            z-index: 5;
+            display: block;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        }
+
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-weight: bold; }
+        .status-item { background: #fff5f8; padding: 10px; border-radius: 15px; border: 1px solid #ffb6c1; color: #ff1493; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { background: #ff69b4; color: white; border: none; padding: 12px; border-radius: 50px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 0 #db7093; }
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0 #db7093; }
+        
+        #reward-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); border-radius: 25px; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div style="font-size: 18px; font-weight: bold; color: #ff69b4;">残り: <span id="days">30</span> 日</div>
+
+    <div id="stage">
+        <div id="char-display">👧</div>
+    </div>
+
+    <div class="status-grid">
+        <div class="status-item">💖 体力: <span id="hp">100</span></div>
+        <div class="status-item">📖 知力: <span id="int">10</span></div>
+        <div class="status-item">💄 魅力: <span id="cha">10</span></div>
+        <div class="status-item">✨ 運命: <span id="luck">0</span></div>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="action('study')">猛勉強</button>
+        <button onclick="action('fashion')">オシャレ</button>
+        <button onclick="action('adventure')">冒険</button>
+        <button onclick="action('rest')">お休み</button>
+    </div>
+
+    <div id="log" style="margin-top:15px; font-weight:bold; color:#ff1493;">育成スタートだティン！</div>
+
+    <div id="reward-modal" onclick="this.style.display='none'">
+        <div style="font-size: 20px; font-weight: bold;">🎁 ご褒美だティン！</div>
+        <div id="reward-icon" style="font-size: 100px;">🍭</div>
+        <div id="reward-text"></div>
+        <p style="font-size: 12px; color: #999;">クリックで戻るティン</p>
+    </div>
+</div>
+
+<script>
+    let stats = { days: 30, hp: 100, int: 10, cha: 10, luck: 0 };
+
+    function action(type) {
+        if (stats.days <= 0) return;
+        if (type !== 'rest' && stats.hp < 20) {
+            alert("疲れすぎて動けないティン！休ませてティン！");
+            return;
+        }
+
+        stats.days--;
+        if (type === 'study') { stats.int += 15; stats.hp -= 20; }
+        else if (type === 'fashion') { stats.cha += 15; stats.hp -= 20; }
+        else if (type === 'adventure') { stats.luck += 15; stats.hp -= 30; }
+        else if (type === 'rest') { stats.hp = 100; }
+
+        // ご褒美判定（簡易版）
+        if (stats.int === 40 || stats.cha === 40 || stats.luck === 40) {
+            showReward("頑張ったご褒美にスイーツをあげるティン！", "🍰");
+        }
+
+        updateDisplay();
+    }
+
+    function showReward(text, icon) {
+        document.getElementById('reward-text').innerText = text;
+        document.getElementById('reward-icon').innerText = icon;
+        document.getElementById('reward-modal').style.display = 'flex';
+    }
+
+    function updateDisplay() {
+        document.getElementById('days').innerText = stats.days;
+        document.getElementById('hp').innerText = stats.hp;
+        document.getElementById('int').innerText = stats.int;
+        document.getElementById('cha').innerText = stats.cha;
+        document.getElementById('luck').innerText = stats.luck;
+
+        const char = document.getElementById('char-display');
+        
+        // 進化の見た目切り替え
+        let total = stats.int + stats.cha + stats.luck;
+        if (total > 150) char.innerText = '👸';
+        else if (total > 80) char.innerText = '👱‍♀️';
+        else char.innerText = stats.hp < 30 ? '😫' : '👧';
+
+        if (stats.days <= 0) {
+            alert("30日が過ぎたティン！立派に育ったティンね！");
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
